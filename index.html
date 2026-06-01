@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1D9E75">
+  <meta name="description" content="BiyoÇözüm - Yapay zeka destekli biyolojik mücadele rehberi">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BiyoÇözüm">
+  <link rel="manifest" href="manifest.json">
+  <title>BiyoÇözüm</title>
+  <style>
+    :root {
+      --green: #1D9E75;
+      --green-dark: #0F6E56;
+      --green-light: #E1F5EE;
+      --green-deep: #085041;
+      --text: #111827;
+      --text-sec: #6B7280;
+      --text-ter: #9CA3AF;
+      --border: #E5E7EB;
+      --border-sec: #D1D5DB;
+      --bg: #FFFFFF;
+      --bg-sec: #F9FAFB;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+    /* ── SPLASH ── */
+    #splash {
+      position: fixed; inset: 0; background: var(--green);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; z-index: 999; transition: opacity 0.4s;
+    }
+    #splash .logo { font-size: 56px; }
+    #splash h1 { color: #fff; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    #splash p  { color: rgba(255,255,255,0.75); font-size: 13px; }
+    #splash.hide { opacity: 0; pointer-events: none; }
+
+    /* ── LAYOUT ── */
+    .app { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; min-height: 100vh; }
+
+    /* ── HEADER ── */
+    .header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .header-logo { font-size: 28px; }
+    .header-title { font-size: 17px; font-weight: 700; color: var(--text); }
+    .header-sub { font-size: 12px; color: var(--text-sec); }
+
+    /* ── STEPS ── */
+    .step-bar { display: flex; align-items: center; margin-bottom: 20px; }
+    .step { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-ter); }
+    .step.active { color: var(--green-dark); font-weight: 600; }
+    .step.done { color: var(--green-dark); }
+    .step-dot { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; color: var(--text-ter); transition: all 0.2s; }
+    .step.active .step-dot { background: var(--green); border-color: var(--green); color: #fff; }
+    .step.done .step-dot { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+    .step-line { flex: 1; height: 1.5px; background: var(--border); margin: 0 6px; transition: background 0.2s; }
+    .step-line.done { background: var(--green); }
+
+    /* ── SCREEN ── */
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .screen-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .screen-sub { font-size: 13px; color: var(--text-sec); margin-bottom: 16px; }
+
+    /* ── GRID ── */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+
+    /* ── SEL CARD ── */
+    .sel-card { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; transition: all 0.15s; user-select: none; }
+    .sel-card:active { transform: scale(0.97); }
+    .sel-card.selected { border-color: var(--green); background: var(--green-light); }
+    .sel-card .ci { font-size: 28px; line-height: 1; }
+    .sel-card .cl { font-size: 12px; color: var(--text-sec); text-align: center; line-height: 1.3; font-weight: 500; }
+    .sel-card.selected .cl { color: var(--green-deep); font-weight: 600; }
+    .sel-card .cs { font-size: 10px; color: var(--text-ter); text-align: center; font-style: italic; }
+    .sel-card.selected .cs { color: var(--green-dark); }
+
+    /* ── BUTTONS ── */
+    .btn { width: 100%; padding: 13px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:disabled { background: var(--bg-sec); color: var(--text-ter); cursor: not-allowed; transform: none; }
+    .btn-outline { background: none; border: 1.5px solid var(--border-sec); color: var(--text-sec); }
+    .btn-ghost { background: none; border: none; color: var(--green-dark); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0; margin-bottom: 14px; }
+
+    /* ── TABS ── */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { flex: 1; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); font-size: 13px; color: var(--text-sec); cursor: pointer; text-align: center; transition: all 0.15s; font-weight: 500; }
+    .tab.active { border-color: var(--green); background: var(--green-light); color: var(--green-deep); font-weight: 600; }
+    .tab-pane { display: none; } .tab-pane.active { display: block; }
+
+    /* ── UPLOAD ── */
+    .upload-zone { border: 2px dashed var(--border-sec); border-radius: var(--radius); padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; background: var(--bg-sec); transition: border-color 0.15s; margin-bottom: 16px; }
+    .upload-zone:active { border-color: var(--green); }
+    .uz-icon { font-size: 36px; }
+    .uz-text { font-size: 14px; color: var(--text-sec); font-weight: 500; text-align: center; }
+    .uz-hint { font-size: 12px; color: var(--text-ter); text-align: center; }
+    .preview-wrap { position: relative; margin-bottom: 14px; }
+    .preview-wrap img { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); display: block; max-height: 260px; object-fit: cover; }
+    .remove-btn { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.55); border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; font-size: 14px; }
+
+    /* ── AI RESULT ── */
+    .ai-box { background: var(--bg-sec); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .ai-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .ai-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--green-light); color: var(--green-deep); font-weight: 600; }
+    .ai-pest-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .ai-pest-icon { font-size: 26px; }
+    .conf-label { font-size: 11px; color: var(--text-ter); margin-bottom: 4px; }
+    .conf-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 99px; background: var(--green); transition: width 0.7s ease; }
+    .ai-desc { font-size: 12px; color: var(--text-sec); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); line-height: 1.55; }
+    .ai-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+    .ai-actions .btn { margin-top: 0; }
+
+    /* ── LOADING ── */
+    .loading-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 2.5rem 0; }
+    .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 13px; color: var(--text-sec); }
+
+    /* ── ERROR ── */
+    .error-box { background: var(--danger-bg); border: 1px solid var(--danger-border); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; color: var(--danger); margin-bottom: 12px; line-height: 1.5; }
+
+    /* ── SUMMARY ── */
+    .summary-box { background: var(--bg-sec); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); }
+    .summary-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-sec); }
+    .summary-row strong { color: var(--text); }
+    .summary-row em { font-style: italic; color: var(--text-ter); font-size: 11px; }
+
+    /* ── RESULT CARD ── */
+    .sec-label { font-size: 11px; font-weight: 600; color: var(--text-ter); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+    .result-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; transition: box-shadow 0.15s; }
+    .ins-row { display: flex; align-items: flex-start; gap: 12px; }
+    .ins-icon { font-size: 30px; flex-shrink: 0; margin-top: 2px; }
+    .ins-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .ins-latin { font-size: 11px; color: var(--text-sec); font-style: italic; margin-top: 1px; }
+    .ins-desc { font-size: 12px; color: var(--text-sec); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); line-height: 1.65; }
+    .tag { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 99px; background: var(--green-light); color: var(--green-deep); margin-top: 5px; font-weight: 500; }
+
+    /* ── RESTART ── */
+    .restart-btn { width: 100%; padding: 11px; background: none; border: 1.5px solid var(--border-sec); border-radius: var(--radius-sm); font-size: 13px; color: var(--text-sec); cursor: pointer; margin-top: 8px; font-weight: 500; }
+
+    /* ── FOOTER ── */
+    .footer { text-align: center; font-size: 11px; color: var(--text-ter); margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo">🌿</div>
+  <h1>BiyoÇözüm</h1>
+  <p>Yapay Zeka Destekli Biyolojik Mücadele Rehberi</p>
+</div>
+
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">🌿</div>
+    <div>
+      <div class="header-title">BiyoÇözüm</div>
+      <div class="header-sub">Biyolojik mücadele rehberi</div>
+    </div>
+  </div>
+
+  <!-- STEP BAR -->
+  <div class="step-bar" id="stepBar">
+    <div class="step active" id="s1"><div class="step-dot">1</div><span>Bitki</span></div>
+    <div class="step-line" id="l1"></div>
+    <div class="step" id="s2"><div class="step-dot">2</div><span>Zararlı</span></div>
+    <div class="step-line" id="l2"></div>
+    <div class="step" id="s3"><div class="step-dot">3</div><span>Yararlı böcek</span></div>
+  </div>
+
+  <!-- EKRAN 1: BİTKİ -->
+  <div class="screen active" id="sc1">
+    <div class="screen-title">Bitkinizi seçin</div>
+    <div class="screen-sub">Zararlı mücadelesi yapmak istediğiniz bitkiyi seçin.</div>
+    <div class="grid2" id="plantGrid"></div>
+    <button class="btn btn-primary" id="btnPlant" disabled onclick="goTo(2)">Devam et →</button>
+  </div>
+
+  <!-- EKRAN 2: ZARARLI -->
+  <div class="screen" id="sc2">
+    <button class="btn-ghost" onclick="goTo(1)">← Geri</button>
+    <div class="screen-title">Zararlıyı belirleyin</div>
+    <div class="screen-sub" id="pest-sub">Zararlıyı listeden seçin ya da fotoğraf ile teşhis ettirin.</div>
+    <div class="tabs">
+      <div class="tab active" id="tab-list" onclick="switchTab('list')">☰ Listeden seç</div>
+      <div class="tab" id="tab-ai" onclick="switchTab('ai')">📷 Fotoğrafla teşhis</div>
+    </div>
+    <div class="tab-pane active" id="pane-list">
+      <div class="grid2" id="pestGrid"></div>
+      <button class="btn btn-primary" id="btnPest" disabled onclick="goTo(3)">Yararlı böcekleri gör →</button>
+    </div>
+    <div class="tab-pane" id="pane-ai">
+      <div id="upload-area">
+        <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+          <div class="uz-icon">📷</div>
+          <div class="uz-text">Fotoğraf yükle veya çek</div>
+          <div class="uz-hint">Zararlının açıkça göründüğü bir görsel seçin</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
+      </div>
+      <div id="preview-area" style="display:none">
+        <div class="preview-wrap">
+          <img id="previewImg" src="" alt="Zararlı fotoğrafı">
+          <button class="remove-btn" onclick="removeImage()">✕</button>
+        </div>
+        <button class="btn btn-primary" onclick="analyzeImage()">✨ Yapay zeka ile analiz et</button>
+      </div>
+      <div id="loading-area" style="display:none">
+        <div class="loading-wrap"><div class="spinner"></div><div class="loading-text">Zararlı analiz ediliyor...</div></div>
+      </div>
+      <div id="error-area" style="display:none">
+        <div class="error-box" id="errorMsg"></div>
+        <button class="btn btn-outline" onclick="resetAI()">↺ Tekrar dene</button>
+      </div>
+      <div id="result-area" style="display:none">
+        <div class="ai-box">
+          <div class="ai-head">
+            <span style="font-size:14px;font-weight:600;color:var(--text)">✨ Yapay zeka teşhisi</span>
+            <span class="ai-badge">AI</span>
+          </div>
+          <div class="ai-pest-row">
+            <div class="ai-pest-icon" id="aiIcon">🔍</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--text)" id="aiName">—</div>
+              <div style="font-size:11px;color:var(--text-sec);font-style:italic" id="aiLatin">—</div>
+            </div>
+          </div>
+          <div class="conf-label" id="confLabel">Güven skoru: —</div>
+          <div class="conf-bar"><div class="conf-fill" id="confFill" style="width:0%"></div></div>
+          <div class="ai-desc" id="aiDesc">—</div>
+        </div>
+        <div class="ai-actions">
+          <button class="btn btn-primary" style="flex:1;margin-top:0" onclick="acceptAI()">✓ Onayla</button>
+          <button class="btn btn-outline" style="flex:1;margin-top:0" onclick="resetAI()">↺ Tekrar çek</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-ter);text-align:center">Teşhis hatalıysa listeden manuel seçim yapabilirsiniz.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EKRAN 3: SONUÇ -->
+  <div class="screen" id="sc3">
+    <button class="btn-ghost" onclick="goTo(2)">← Geri</button>
+    <div class="screen-title">Önerilen yararlı böcekler</div>
+    <div class="summary-box" id="summaryBox"></div>
+    <div class="sec-label">Kullanılabilecek yararlı böcekler</div>
+    <div id="beneficialList"></div>
+    <button class="restart-btn" onclick="goTo(1)">↺ Yeniden başla</button>
+  </div>
+
+  <div class="footer">BiyoÇözüm · TEKNOFEST 2025 · Takım ID: 913442</div>
+</div>
+
+<script>
+// ── VERİ TABANI ──────────────────────────────────────────────────
+const B={
+  lb_a:{icon:"🐞",name:"Uğur Böceği",latin:"Coccinella septempunctata",tag:"Avcı",desc:"Yaprak bitlerinin en etkili düşmanıdır. Yetişkin bir uğur böceği günde yaklaşık 300 yaprak biti tüketebilir."},
+  lb_w:{icon:"🐞",name:"Uğur Böceği",latin:"Coccinella septempunctata",tag:"Avcı",desc:"Beyaz sineğe karşı etkili bir avcıdır. Hem yetişkin hem larva döneminde beyaz sinek nimflerini ve yumurtalarını tüketir."},
+  lc_a:{icon:"🦗",name:"Yeşil Dantel Kanatlı",latin:"Chrysoperla carnea",tag:"Avcı",desc:"Altın gözlü böcek olarak da bilinir. Larvaları yaprak biti kontrolünde fazlasıyla etkilidir; haftada 200'den fazla yaprak biti tüketebilir."},
+  lc_t:{icon:"🦗",name:"Yeşil Dantel Kanatlı",latin:"Chrysoperla carnea",tag:"Avcı",desc:"Larvaları trips nimflerini ve yumurtalarını tüketerek trips popülasyonunu etkili biçimde baskı altına alır."},
+  lc_w:{icon:"🦗",name:"Yeşil Dantel Kanatlı",latin:"Chrysoperla carnea",tag:"Avcı",desc:"Larvaları beyaz sinek nimflerini ve yumurtalarını aktif biçimde tüketir; beyaz sinek yoğunluğunu hızla düşürür."},
+  lc_m:{icon:"🦗",name:"Yeşil Dantel Kanatlı",latin:"Chrysoperla carnea",tag:"Avcı",desc:"Larvaları yaprak maden sineğinin küçük larvalarını ve yumurtalarını tüketir; erken dönemde ek baskı sağlar."},
+  lc_g:{icon:"🦗",name:"Yeşil Dantel Kanatlı",latin:"Chrysoperla carnea",tag:"Avcı",desc:"Genel bir avcı olarak pek çok küçük zararlı böcek ve yumurtasıyla beslenir; çok yönlü biyolojik mücadele desteği sağlar."},
+  lion:{icon:"🦁",name:"Karınca Aslanı (Aslan Böceği)",latin:"Chrysopa spp.",tag:"Avcı",desc:"Yaprak bitinin en acımasız doğal düşmanlarından biridir. Günde yüzlerce yaprak biti tüketebilir."},
+  mac:{icon:"🪲",name:"Macrolophus pygmaeus",latin:"Macrolophus pygmaeus",tag:"Avcı",desc:"Yetişkin ve nimfleri çeşitli zararlı böcek türleriyle beslenebilen genel bir avcıdır. Önleyici salım için de uygundur."},
+  mac_w:{icon:"🪲",name:"Macrolophus pygmaeus",latin:"Macrolophus pygmaeus",tag:"Avcı",desc:"Beyaz sinek bu böceğin ana besinidir. Beyaz sinek nimflerini ve yumurtalarını yoğun biçimde tüketerek popülasyonu düşürür."},
+  nes:{icon:"🦟",name:"Nesidiocoris tenuis",latin:"Nesidiocoris tenuis",tag:"Avcı",desc:"Pek çok bitkide kullanılan genel bir avcıdır. Yetişkin ve nimfleri çeşitli zararlı böcek türleriyle beslenir."},
+  tri:{icon:"🔬",name:"Yumurta Parazitoidi",latin:"Trichogramma spp.",tag:"Parazitoid",desc:"Mikroskobik bir yumurta parazitoididir. Zararlının yumurtaları içine kendi yumurtasını bırakarak üremesini engeller."},
+  enc:{icon:"🔬",name:"Encarsia formosa",latin:"Encarsia formosa",tag:"Parazitoid",desc:"Sera beyaz sineğine karşı dünyada en yaygın kullanılan biyolojik etmendir. Dişi yaban arısı beyaz sinek nimflerini parazitleyerek öldürür."},
+  ori:{icon:"⚔️",name:"Orius laevigatus",latin:"Orius laevigatus",tag:"Avcı",desc:"Trips ve beyaz sineğe karşı etkili genel avcıdır. Hem yetişkin hem nimf dönemindeki tripsleri avlar; çiçeklerde barınarak zararlıyla sürekli temas halinde olur."},
+  swi:{icon:"🕷️",name:"Amblyseius swirskii",latin:"Amblyseius swirskii",tag:"Avcı — Akar",desc:"Trips nimflerini ve beyaz sinek yumurtalarını hedef alan yırtıcı bir akardır. Sıcak sera koşullarında hızlı çoğalarak kısa sürede zararlıyı baskılar."},
+  per:{icon:"🕸️",name:"Phytoseiulus persimilis",latin:"Phytoseiulus persimilis",tag:"Avcı — Akar",desc:"Kırmızı örümceğin en uzman avcısıdır; yalnızca Tetranychus türleriyle beslenir. Yüksek nem koşullarında en etkin sonucu verir."},
+  dig:{icon:"🐝",name:"Diglyphus isaea",latin:"Diglyphus isaea",tag:"Parazitoid",desc:"Yaprak maden sineklerine karşı en etkili biyolojik etmendir. Zararlı larvayı felç ederek yumurtasını yanına bırakır; gelişen larva konukçuyu içten tüketerek öldürür."},
+  dac:{icon:"🐛",name:"Dacnusa sibirica",latin:"Dacnusa sibirica",tag:"Parazitoid",desc:"Yaprak maden sineği larvalarına karşı iç parazitoid olarak kullanılır. Düşük sıcaklıklarda Diglyphus'tan daha aktiftir."},
+  cuc:{icon:"🕷️",name:"Amblyseius cucumeris",latin:"Amblyseius cucumeris",tag:"Avcı — Akar",desc:"Özellikle trips nimflerine karşı etkili yırtıcı bir akardır. Yaprak yüzeyinde aktif dolaşarak trips yumurta ve nimflerini tüketir."},
+  aph:{icon:"🐝",name:"Aphidius colemani",latin:"Aphidius colemani",tag:"Parazitoid",desc:"Yaprak bitine karşı kullanılan küçük bir parazitoid yaban arısıdır. Yumurtasını yaprak biti içine bırakır; konukçuyu içten tüketir."},
+  bea:{icon:"🍄",name:"Beauveria bassiana",latin:"Beauveria bassiana",tag:"Entomopatojen Mantar",desc:"Geniş zararlı yelpazesine karşı etkili entomopatojen bir mantardır. Zararlı böceğin vücuduna temas yoluyla girerek çoğalır ve konukçuyu öldürür."},
+  ste:{icon:"🪱",name:"Steinernema carpocapsae",latin:"Steinernema carpocapsae",tag:"Entomopatojen Nematod",desc:"Toprakta yaşayan zararlı böcek larvalarına karşı kullanılan faydalı bir nematodtur. Konukçunun vücuduna girerek simbiyotik bakteriyle birlikte zararlıyı öldürür."},
+};
+
+const DATA={
+  plants:[
+    {id:"p1",icon:"🍅",label:"Domates",  latin:"Solanum lycopersicum"},
+    {id:"p2",icon:"🌶️",label:"Biber",    latin:"Capsicum annuum"},
+    {id:"p3",icon:"🥒",label:"Salatalık",latin:"Cucumis sativus"},
+    {id:"p4",icon:"🍆",label:"Patlıcan", latin:"Solanum melongena"},
+    {id:"p5",icon:"🫘",label:"Fasulye",  latin:"Phaseolus vulgaris"},
+  ],
+  pests:{
+    p1:[
+      {id:"z_ap",icon:"🟢",label:"Yaprak Biti",     latin:"Aphidoidea spp."},
+      {id:"z_mo",icon:"🦋",label:"Domates Güvesi",  latin:"Tuta absoluta"},
+      {id:"z_wf",icon:"🤍",label:"Beyaz Sinek",     latin:"Bemisia tabaci"},
+      {id:"z_mi",icon:"🔴",label:"Kırmızı Örümcek", latin:"Tetranychus urticae"},
+      {id:"z_tr",icon:"🟡",label:"Trips",           latin:"Frankliniella occidentalis"},
+    ],
+    p2:[
+      {id:"b_ap",icon:"🟢",label:"Yaprak Biti",         latin:"Myzus persicae"},
+      {id:"b_tr",icon:"🟡",label:"Trips",               latin:"Frankliniella occidentalis"},
+      {id:"b_wf",icon:"🤍",label:"Beyaz Sinek",         latin:"Bemisia tabaci"},
+      {id:"b_mi",icon:"🔴",label:"Kırmızı Örümcek",     latin:"Tetranychus urticae"},
+      {id:"b_lm",icon:"🟤",label:"Yaprak Maden Sineği", latin:"Liriomyza trifolii"},
+    ],
+    p3:[
+      {id:"s_mi",icon:"🔴",label:"Kırmızı Örümcek",     latin:"Tetranychus urticae"},
+      {id:"s_wf",icon:"🤍",label:"Beyaz Sinek",         latin:"Trialeurodes vaporariorum"},
+      {id:"s_tr",icon:"🟡",label:"Trips",               latin:"Thrips tabaci"},
+      {id:"s_ap",icon:"🟢",label:"Yaprak Biti",         latin:"Aphis gossypii"},
+      {id:"s_lm",icon:"🟤",label:"Yaprak Maden Sineği", latin:"Liriomyza bryoniae"},
+    ],
+    p4:[
+      {id:"e_co",icon:"🟠",label:"Colorado Böceği",  latin:"Leptinotarsa decemlineata"},
+      {id:"e_mi",icon:"🔴",label:"Kırmızı Örümcek",  latin:"Tetranychus urticae"},
+      {id:"e_ap",icon:"🟢",label:"Yaprak Biti",      latin:"Macrosiphum euphorbiae"},
+      {id:"e_wf",icon:"🤍",label:"Beyaz Sinek",      latin:"Bemisia tabaci"},
+      {id:"e_tr",icon:"🟡",label:"Trips",            latin:"Frankliniella occidentalis"},
+    ],
+    p5:[
+      {id:"f_ap",icon:"🟢",label:"Yaprak Biti",     latin:"Aphis fabae"},
+      {id:"f_mi",icon:"🔴",label:"Kırmızı Örümcek", latin:"Tetranychus urticae"},
+      {id:"f_tr",icon:"🟡",label:"Trips",           latin:"Thrips tabaci"},
+      {id:"f_mo",icon:"🦋",label:"Bakla Güvesi",    latin:"Acrolepiopsis assectella"},
+      {id:"f_lh",icon:"🟣",label:"Yaprak Piresi",   latin:"Empoasca decipiens"},
+    ],
+  },
+  beneficials:{
+    z_ap:[B.lb_a,B.lc_a,B.lion],
+    z_mo:[B.nes,B.mac,B.tri],
+    z_wf:[B.mac_w,B.lc_w,B.enc],
+    z_mi:[B.per,B.swi,B.nes],
+    z_tr:[B.ori,B.swi,B.lc_t],
+    b_ap:[B.lb_a,B.lc_a,B.aph,B.nes],
+    b_tr:[B.ori,B.swi,B.cuc,B.lc_t],
+    b_wf:[B.mac_w,B.enc,B.lc_w,B.lb_w],
+    b_mi:[B.per,B.swi,B.mac,B.nes],
+    b_lm:[B.dig,B.dac,B.lc_m,B.mac],
+    s_mi:[{...B.per,desc:"Salatalıkta kırmızı örümceğin birincil biyolojik düşmanıdır. Yalnızca kırmızı örümcek türleriyle beslenerek kolonileri hızla çökerter."},{...B.swi,desc:"Salatalık seralarında kırmızı örümcek nimflerini ve yumurtalarını tüketir; trips ve beyaz sineğe karşı da ek koruma sağlar."},{...B.lc_g,desc:"Larvaları kırmızı örümcek yumurtaları dahil pek çok küçük zararlıyla beslenebilir; destekleyici etmen olarak kullanılır."}],
+    s_wf:[{...B.enc,desc:"Salatalık beyaz sineğine karşı en yaygın kullanılan parazitoiddir. Nimfleri parazitleyerek öldürür; erken salımla en yüksek etkinliğe ulaşır."},{...B.mac_w,desc:"Salatalık seralarında beyaz sinek nimf ve yumurtalarını yoğun biçimde tüketen avcı, beyaz sinek baskısını hızla düşürür."},{...B.lc_w,desc:"Larvaları beyaz sinek nimflerini aktif biçimde tüketir; destekleyici biyolojik etmen olarak kullanılır."}],
+    s_tr:[{...B.cuc,desc:"Salatalıkta soğan tripsine karşı özellikle etkili yırtıcı bir akardır. Yaprak yüzeyinde aktif dolaşarak trips yumurta ve nimflerini tüketir."},{...B.ori,desc:"Salatalıktaki trips popülasyonlarına karşı hem yetişkin hem nimf döneminde avlayan etkili genel avcıdır."},{...B.lc_t,desc:"Larvaları salatalık üzerindeki trips nimflerini ve yumurtalarını tüketir; kombine kullanıma uygundur."}],
+    s_ap:[{...B.aph,desc:"Salatalıktaki Aphis gossypii yaprak bitine karşı etkili parazitoid yaban arısıdır. Erken salımla önleyici etki gösterir."},{...B.lb_a,desc:"Salatalık yaprak bitine karşı günde 200-300 birey tüketebilen güçlü bir avcıdır."},{...B.lc_a,desc:"Larvaları salatalık yaprak bitlerini agresif biçimde avlar; haftada 200'den fazla yaprak biti tüketebilir."},B.lion],
+    s_lm:[{...B.dig,desc:"Salatalıkta görülen Liriomyza bryoniae türüne karşı en etkili parazitoiddir. Zararlı larvayı felç ederek yumurtasını yanına bırakır."},{...B.dac,desc:"Salatalıktaki yaprak maden sineği larvalarını iç parazitozla etkisiz kılar; düşük sıcaklıklarda Diglyphus'tan daha aktiftir."},{...B.lc_m,desc:"Larvaları yaprak maden sineğinin erken dönem larvalarını tüketir; parazitoidlerle kombine kullanıma uygundur."}],
+    e_co:[{...B.bea,desc:"Colorado böceğine karşı etkili entomopatojen mantardır. Böceğin vücuduna temas yoluyla girerek çoğalır; yumurta ve larva döneminde uygulanması önerilir."},{...B.ste,desc:"Colorado böceği larvaları toprakta pupa dönemine geçtiğinde devreye giren faydalı nematodtur. Toprak uygulaması şeklinde kullanılır."},{...B.lc_g,desc:"Larvaları Colorado böceği yumurta kümelerini tüketebilir; destekleyici biyolojik etmen olarak kullanılır."},{...B.tri,desc:"Trichogramma türü parazitoidler, Colorado böceği dahil çeşitli zararlıların yumurtalarını parazitleyerek üremelerini engeller."}],
+    e_mi:[{...B.per,desc:"Patlıcan kırmızı örümcek popülasyonlarına karşı en uzman avcıdır. Yalnızca kırmızı örümcekle beslenerek salgın döneminde hızla çoğalır."},{...B.swi,desc:"Patlıcan seralarında kırmızı örümcek nimflerini tüketirken aynı zamanda trips ve beyaz sineğe karşı da koruma sağlar."},{...B.nes,desc:"Kırmızı örümcek ve diğer küçük zararlılarla beslenen genel bir avcıdır; patlıcanda destekleyici etmen olarak kullanılır."}],
+    e_ap:[{...B.aph,desc:"Patlıcanda görülen Macrosiphum euphorbiae yaprak bitine karşı etkili parazitoid yaban arısıdır."},{...B.lb_a,desc:"Patlıcan yaprak bitine karşı günde 200-300 birey tüketebilen güçlü bir avcıdır."},{...B.lc_a,desc:"Larvaları patlıcan yaprak bitlerini agresif biçimde avlar; haftada 200'den fazla yaprak biti tüketebilir."}],
+    e_wf:[{...B.enc,desc:"Patlıcanda beyaz sineklere karşı kullanılan parazitoiddir. Erken salımla önleyici etki gösterir."},{...B.mac_w,desc:"Patlıcanda beyaz sinek nimf ve yumurtalarını yoğun biçimde tüketen etkili bir avcıdır."},{...B.lc_w,desc:"Larvaları beyaz sinek nimflerini tüketir; patlıcanda destekleyici biyolojik etmen olarak kullanılır."}],
+    e_tr:[{...B.ori,desc:"Patlıcandaki trips popülasyonlarına karşı hem yetişkin hem nimf döneminde avlayan etkili genel avcıdır."},{...B.cuc,desc:"Patlıcanda trips nimflerine karşı etkili yırtıcı bir akardır; yaprak yüzeyinde aktif dolaşarak yumurta ve nimfleri tüketir."},{...B.lc_t,desc:"Larvaları patlıcan üzerindeki trips nimflerini ve yumurtalarını tüketir; kombine kullanıma uygundur."}],
+    f_ap:[{...B.aph,desc:"Fasulyede en yaygın görülen Aphis fabae bakla yaprak bitine karşı son derece etkili parazitoid yaban arısıdır."},{...B.lb_a,desc:"Aphis fabae türü bakla yaprak bitine karşı günde 200-300 birey tüketebilen güçlü bir avcıdır."},{...B.lc_a,desc:"Larvaları fasulye yaprak bitlerini agresif biçimde avlar; haftada 200'den fazla yaprak biti tüketebilir."},B.lion],
+    f_mi:[{...B.per,desc:"Fasulyedeki kırmızı örümcek kolonilerine karşı en uzman avcıdır. Salgın döneminde hızla çoğalarak zararlı kolonisini çökerter."},{...B.swi,desc:"Fasulye seralarında kırmızı örümcek nimflerini tüketirken eş zamanlı olarak trips baskısına karşı da koruma sağlar."},{...B.lc_g,desc:"Larvaları kırmızı örümcek yumurtaları dahil pek çok küçük zararlıyla beslenebilir; fasulyede destekleyici etmen olarak kullanılır."}],
+    f_tr:[{...B.cuc,desc:"Fasulyede soğan tripsine karşı özellikle etkili yırtıcı bir akardır; yaprak yüzeyinde aktif dolaşarak yumurta ve nimfleri tüketir."},{...B.ori,desc:"Fasulyedeki trips popülasyonlarına karşı hem yetişkin hem nimf döneminde avlayan etkili genel avcıdır."},{...B.lc_t,desc:"Larvaları fasulye üzerindeki trips nimflerini ve yumurtalarını tüketir; kombine kullanıma uygundur."}],
+    f_mo:[{...B.tri,desc:"Trichogramma türü yumurta parazitoidi, bakla güvesi yumurtalarını parazitleyerek üremesini engeller. Larva döneminden önce erken salımla en yüksek etki sağlanır."},{...B.bea,desc:"Bakla güvesi larvalarına karşı etkili entomopatojen mantardır. Organik üretimde kimyasal ilaçlara etkili bir alternatiftir."},{...B.lc_g,desc:"Larvaları bakla güvesi yumurtaları ve küçük larvalarıyla beslenebilir; destekleyici biyolojik etmen olarak kullanılır."}],
+    f_lh:[{...B.bea,desc:"Yaprak piresi ergin ve nimflerine karşı etkili entomopatojen mantardır. Böceğin vücuduna girerek öldürür; püskürtme uygulamasıyla kullanılabilir."},{...B.lc_g,desc:"Yeşil dantel kanatlı larvaları yaprak piresi nimflerini tüketir; destekleyici biyolojik etmen olarak kullanılır."},{...B.nes,desc:"Yaprak piresi nimfleri dahil çeşitli küçük zararlı böceklerle beslenerek fasulye bitkisinde ek biyolojik mücadele desteği sağlar."}],
+  }
+};
+
+const IMAP={z_ap:"🟢",z_mo:"🦋",z_wf:"🤍",z_mi:"🔴",z_tr:"🟡",b_ap:"🟢",b_tr:"🟡",b_wf:"🤍",b_mi:"🔴",b_lm:"🟤",s_mi:"🔴",s_wf:"🤍",s_tr:"🟡",s_ap:"🟢",s_lm:"🟤",e_co:"🟠",e_mi:"🔴",e_ap:"🟢",e_wf:"🤍",e_tr:"🟡",f_ap:"🟢",f_mi:"🔴",f_tr:"🟡",f_mo:"🦋",f_lh:"🟣"};
+
+let selPlant=null,selPest=null,aiId=null,imgB64=null;
+
+// Splash
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('splash').classList.add('hide');},1200);});
+
+function renderPlants(){
+  document.getElementById("plantGrid").innerHTML=DATA.plants.map(p=>`<div class="sel-card" id="pc_${p.id}" onclick="selP('${p.id}')"><div class="ci">${p.icon}</div><div class="cl">${p.label}</div><div class="cs">${p.latin}</div></div>`).join("");
+}
+function selP(id){selPlant=id;document.querySelectorAll("#plantGrid .sel-card").forEach(c=>c.classList.remove("selected"));document.getElementById("pc_"+id).classList.add("selected");document.getElementById("btnPlant").disabled=false;}
+function renderPests(pid){
+  const pests=DATA.pests[pid]||[];
+  document.getElementById("pestGrid").innerHTML=pests.map(p=>`<div class="sel-card" id="zc_${p.id}" onclick="selZ('${p.id}')"><div class="ci">${p.icon}</div><div class="cl">${p.label}</div><div class="cs">${p.latin}</div></div>`).join("");
+  const plant=DATA.plants.find(pl=>pl.id===pid);
+  document.getElementById("pest-sub").textContent=(plant?plant.label+" bitkisinde":"")+" görülen zararlıyı belirleyin.";
+  selPest=null;document.getElementById("btnPest").disabled=true;
+}
+function selZ(id){selPest=id;aiId=null;document.querySelectorAll("#pestGrid .sel-card").forEach(c=>c.classList.remove("selected"));document.getElementById("zc_"+id).classList.add("selected");document.getElementById("btnPest").disabled=false;}
+function switchTab(t){document.getElementById("tab-list").className="tab"+(t==="list"?" active":"");document.getElementById("tab-ai").className="tab"+(t==="ai"?" active":"");document.getElementById("pane-list").className="tab-pane"+(t==="list"?" active":"");document.getElementById("pane-ai").className="tab-pane"+(t==="ai"?" active":"");}
+function handleFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{imgB64=e.target.result.split(",")[1];document.getElementById("previewImg").src=e.target.result;document.getElementById("upload-area").style.display="none";document.getElementById("preview-area").style.display="block";document.getElementById("result-area").style.display="none";};r.readAsDataURL(f);}
+function removeImage(){imgB64=null;document.getElementById("fileInput").value="";document.getElementById("preview-area").style.display="none";document.getElementById("upload-area").style.display="block";document.getElementById("result-area").style.display="none";document.getElementById("error-area").style.display="none";}
+function resetAI(){removeImage();}
+async function analyzeImage(){
+  if(!imgB64)return;
+  const plant=DATA.plants.find(p=>p.id===selPlant);
+  const pl=(DATA.pests[selPlant]||[]).map(p=>p.id+"="+p.label+" ("+p.latin+")").join(", ");
+  document.getElementById("preview-area").style.display="none";document.getElementById("loading-area").style.display="block";document.getElementById("error-area").style.display="none";document.getElementById("result-area").style.display="none";
+  const sys=`Sen bir tarım uzmanı ve entomolog yapay zekasısın. Seçili bitki: ${plant?plant.label:"bilinmiyor"}. Olası zararlılar (id=ad): ${pl}. Yanıtını SADECE JSON formatında ver: {"pestName":"Türkçe ad","pestLatin":"Latince ad","confidence":85,"description":"2 cümle max","matchedId":"eşleşen id veya null"}`;
+  try{
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:400,system:sys,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:imgB64}},{type:"text",text:"Bu görseldeki zararlıyı teşhis et ve yalnızca JSON formatında yanıt ver."}]}]})});
+    const data=await resp.json();
+    const raw=(data.content||[]).map(b=>b.text||"").join("");
+    const res=JSON.parse(raw.replace(/```json|```/g,"").trim());
+    document.getElementById("loading-area").style.display="none";document.getElementById("result-area").style.display="block";
+    document.getElementById("aiName").textContent=res.pestName||"Tespit edilemedi";
+    document.getElementById("aiLatin").textContent=res.pestLatin||"—";
+    document.getElementById("aiDesc").textContent=res.description||"";
+    const c=Math.min(100,Math.max(0,res.confidence||0));
+    document.getElementById("confLabel").textContent="Güven skoru: %"+c;
+    document.getElementById("confFill").style.width=c+"%";
+    aiId=res.matchedId||null;
+    document.getElementById("aiIcon").textContent=(aiId&&IMAP[aiId])||"🔍";
+  }catch(e){document.getElementById("loading-area").style.display="none";document.getElementById("error-area").style.display="block";document.getElementById("errorMsg").textContent="Analiz sırasında bir hata oluştu. İnternet bağlantınızı kontrol edin.";}
+}
+function acceptAI(){
+  if(aiId&&DATA.beneficials[aiId]){selPest=aiId;goTo(3);}
+  else{switchTab("list");document.getElementById("result-area").style.display="none";document.getElementById("upload-area").style.display="block";alert("Bu zararlı veritabanımızda bulunamadı. Lütfen listeden manuel seçim yapın.");}
+}
+function renderResult(){
+  const plant=DATA.plants.find(p=>p.id===selPlant);
+  const pest=(DATA.pests[selPlant]||[]).find(p=>p.id===selPest);
+  const list=DATA.beneficials[selPest]||[];
+  document.getElementById("summaryBox").innerHTML=`<div class="summary-row">🌱 <strong>${plant?plant.label:"—"}</strong> <em>${plant?plant.latin:""}</em></div><div class="summary-row">🐛 <strong>${pest?pest.label:"—"}</strong> <em>${pest?pest.latin:""}</em></div>`;
+  document.getElementById("beneficialList").innerHTML=list.map(b=>`<div class="result-card"><div class="ins-row"><div class="ins-icon">${b.icon}</div><div><div class="ins-name">${b.name}</div><div class="ins-latin">${b.latin}</div><div class="tag">${b.tag}</div></div></div><div class="ins-desc">${b.desc}</div></div>`).join("");
+}
+function updateSteps(s){[1,2,3].forEach(i=>{const el=document.getElementById("s"+i);el.className="step";if(i<s){el.classList.add("done");el.querySelector(".step-dot").textContent="✓";}else if(i===s){el.classList.add("active");el.querySelector(".step-dot").textContent=i;}else{el.querySelector(".step-dot").textContent=i;}if(i<3)document.getElementById("l"+i).className="step-line"+(i<s?" done":"");});}
+function goTo(s){
+  [1,2,3].forEach(i=>document.getElementById("sc"+i).className="screen"+(i===s?" active":""));
+  updateSteps(s);
+  if(s===2&&selPlant)renderPests(selPlant);
+  if(s===3)renderResult();
+  if(s===1){selPlant=null;selPest=null;aiId=null;imgB64=null;document.querySelectorAll(".sel-card").forEach(c=>c.classList.remove("selected"));document.getElementById("btnPlant").disabled=true;document.getElementById("upload-area").style.display="block";document.getElementById("preview-area").style.display="none";document.getElementById("result-area").style.display="none";document.getElementById("error-area").style.display="none";document.getElementById("fileInput").value="";}
+}
+
+// PWA Service Worker kaydı
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+renderPlants();
+</script>
+</body>
+</html>
